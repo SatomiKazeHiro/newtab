@@ -1,0 +1,96 @@
+#search-list.fixed-box {
+  position: fixed;
+  right: 3rem;
+  bottom: 3rem;
+  width: 342px;
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 5px 0px,
+    rgba(0, 0, 0, 0.1) 0px 0px 1px 0px;
+  box-shadow: rgba(0, 0, 0, 0.09) 0px 3px 12px;
+  border-radius: 4px;
+  background: #ffffff;
+  opacity: 0.5;
+  transition: opacity 0.1s ease-in-out;
+}
+
+#search-list.fixed-box:hover {
+  opacity: 1;
+}
+
+.fixed-box .header-box {
+  padding: 16px;
+  font-size: 16px;
+  border-bottom: 1px solid #f1f2f3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fixed-box .header-box .title {
+  white-space: nowrap;
+}
+
+.fixed-box .header-box .ext-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+}
+
+.ext-btns .icon {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.ext-btns .icon.fold {
+  transform: rotate(180deg);
+}
+
+.fixed-box .body-box {
+  max-height: 320px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.fixed-box .body-box.fold {
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.fixed-box .body-box .item {
+  display: inline-block;
+  text-align: center;
+  padding: 8px;
+  margin-right: 8px;
+  margin-bottom: 8px;
+  color: #233;
+  border: 1px solid #f1f2f3;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s linear;
+}
+
+.fixed-box .body-box .item:hover {
+  border-color: #233;
+}
+
+.mark-size {
+  border: 1.5px solid red;
+  border-radius: 2px;
+  animation: border-flicker 2s linear infinite;
+  padding: 0.25em;
+}
+
+@keyframes border-flicker {
+  0% {
+    border-color: red;
+  }
+  50% {
+    border-color: transparent;
+  }
+  100% {
+    border-color: red;
+  }
+}

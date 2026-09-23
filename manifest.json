@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "newtab",
+  "version": "1.0",
+  "description": "newtab",
+  "icons": {
+    "16": "images/icons/box_16x16.png",
+    "32": "images/icons/box_32x32.png",
+    "48": "images/icons/box_48x48.png",
+    "128": "images/icons/box_128x128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "src/newtab/index.html"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "permissions": ["scripting", "activeTab", "storage"],
+  "host_permissions": ["https://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.google.com/search?*"],
+      "js": ["src/content/google-search/index.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["images/web/top.svg", "images/web/unfold.svg"],
+      "matches": ["https://www.google.com/*"]
+    }
+  ]
+}

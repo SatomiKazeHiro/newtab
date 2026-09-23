@@ -1,0 +1,149 @@
+# Newtab Extension
+
+一个基于 **Vite + Manifest V3** 的 Chrome / Edge 浏览器扩展，覆盖默认新标签页并附带 Google 搜索增强。整体采用现代简约扁平风格（中性 zinc 色系 + 细线边框 + 极淡阴影），详见 [`docs/DESIGN.md`](docs/DESIGN.md)。
+
+## 预览
+
+<table>
+  <tr>
+    <td align="center"><b>新标签页</b></td>
+    <td align="center"><b>设置面板</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/newtab.jpg" alt="新标签页" /></td>
+    <td><img src="docs/assets/newtab_setting.jpg" alt="设置面板" /></td>
+  </tr>
+</table>
+
+## 功能特性
+
+### 🏠 新标签页
+
+- **自定义搜索**：内置 Google / 必应 / 百度，搜索栏可一键切换，支持快捷键（上下方向键 + 回车）
+- **个性化背景**：CSS 渐变（默认）/ 单张图片 / 单个视频 / 图片轮播四种模式，支持遮罩颜色、模糊度、轮播间隔
+- **应用快捷方式网格**：可配置行列数、内置 16 个常用应用（GitHub、ChatGPT、DeepSeek、Notion、Figma、B 站、抖音、知乎、掘金 等），支持拖拽排序、新增、删除、自定义图标（上传或选择内置 `builtin:*` 令牌）
+- **设置面板**：背景 / 搜索 / 应用 三个 Tab，本地缓存改动，点击保存才生效
+
+### 🔧 浏览器扩展能力
+
+- **Google 搜索增强**：在 `https://www.google.com/search?*` 注入图片尺寸筛选面板（jQuery + Less）
+- **Service Worker**：后台消息通道，处理 `chrome.downloads.download` 请求
+
+## 技术栈
+
+| 类别 | 技术 |
+|------|------|
+| 构建工具 | [Vite](https://vitejs.dev/) 7.x + [@crxjs/vite-plugin](https://crxjs.dev/) 2.x（MV3） |
+| 新标签页 | [Vue 3](https://vuejs.org/)（`<script setup>` 组合式 API） |
+| 内容脚本 | jQuery + Less |
+| 样式 | [Tailwind CSS](https://tailwindcss.com/) 4.x（经 `@tailwindcss/postcss` 接入） |
+| 数据存储 | IndexedDB（[`idb`](https://github.com/jakearchibald/idb) 封装，见 `src/utils/db.js`） |
+| 图标 | [Lucide](https://lucide.dev/)（`@lucide/vue` 按需导入，tree-shakeable） |
+| 交互 | [SortableJS](https://github.com/SortableJS/Sortable)（应用网格拖拽） |
+
+> 注意：`package.json` 中同时声明了 React 依赖，但当前源码未使用；`vite.config.js` 中保留了 React 插件。
+
+## 目录结构
+
+```
+.
+├── manifest.json              # MV3 扩展清单，被 vite.config.js 直接引用
+├── vite.config.js             # Vite 配置：vue/crx 插件，dev 端口 9130
+├── postcss.config.js          # Tailwind 4 PostCSS 插件
+├── public/images/             # 静态资源（icons/、popup/、web/），构建时拷入 dist
+├── docs/
+│   ├── assets/                # README 预览图（newtab.jpg、newtab_setting.jpg）
+│   ├── icons/                 # 内置应用图标的 SVG 源文件
+│   └── DESIGN.md              # UI 设计规范
+└── src/
+    ├── background.js          # Service Worker（download 消息监听）
+    ├── content/
+    │   └── google-search/     # Google 搜索增强内容脚本
+    ├── core/newtab/           # 配置管理类（含完整 JSDoc）
+    │   ├── Background.js      # 背景/轮播状态机
+    │   ├── Search.js          # 搜索配置 schema 与迁移
+    │   └── Setting.js         # 配置模块注册表
+    ├── newtab/                # 新标签页 Vue 应用
+    │   ├── App.vue / main.js / index.html / style.css
+    │   ├── features/
+    │   │   ├── AppGrid.vue            # 应用网格（拖拽 + 分页）
+    │   │   ├── BackgroundLayer.vue    # 背景层（轮播状态机）
+    │   │   ├── SearchEngine.vue       # 搜索栏
+    │   │   ├── ColorPicker.vue
+    │   │   ├── CompCaseModal.vue      # 开发用组件展示（仅 dev 模式）
+    │   │   └── setting/               # 设置面板
+    │   │       ├── SettingsModal.vue
+    │   │       ├── BackgroundSetting.vue / SearchSetting.vue / AppSetting.vue
+    │   │       ├── SettingRow.vue
+    │   │       └── defaultApps.js     # 首次安装内置应用列表
+    │   ├── components/        # 自研通用 UI 组件库（Button/Card/Table/Tree 等 20+ 个）
+    │   ├── composables/       # useSearchEngine.js（搜索引擎响应式状态）
+    │   ├── utils/             # key-listener.js（键盘快捷键）
+    │   └── assets/icon/       # SVG 图标（apps/* 内置应用、baidu/google/bing 搜索）
+    └── utils/db.js            # IndexedDB 封装
+```
+
+## 快速开始
+
+### 环境要求
+
+- Node.js 18+
+- Chrome / Edge / 其他 Chromium 内核浏览器（88+）
+- 推荐使用 [pnpm](https://pnpm.io/)（仓库有 `pnpm-workspace.yaml`，但 `npm` / `yarn` 也可）
+
+### 安装与开发
+
+```bash
+pnpm install          # 安装依赖
+pnpm dev              # 启动 vite 开发服务器（端口 9130，HMR）
+```
+
+开发服务器启动后：
+
+1. 打开 `chrome://extensions/`
+2. 开启右上角的**开发者模式**
+3. 点击**加载已解压的扩展程序**，选择项目根目录下的 `dist` 文件夹
+4. 之后修改源码，扩展会自动重新编译并刷新
+
+> 开发模式下，新标签页左下角会多一个"组件展示"按钮（`CompCaseModal`），用于查看 `src/newtab/components/` 下各组件的 Demo。
+
+### 生产构建
+
+```bash
+pnpm build
+```
+
+构建产物输出到 `dist/`，可直接发布到 Chrome Web Store 或打包分发。
+
+## 数据存储
+
+项目使用 IndexedDB（封装在 `src/utils/db.js`）持久化用户设置：
+
+| Key | 用途 |
+|-----|------|
+| `config` | 背景配置（`bgType`/`maskColor`/`blur`/`slideshowInterval` 等） |
+| `apps` | 应用网格配置（`rows`/`cols`/`list[]`），首次安装时写入内置默认应用 |
+| `searchConfig` | 搜索配置（`{ version, currentId, engines[] }`），引擎含 `builtin:*` 图标令牌或 dataURL |
+| `currentSlideIndex` | 图片轮播当前索引（每次切图即落盘，避免依赖 `beforeunload`） |
+
+旧 key `searchEngine`（字符串）已废弃，仅在迁移时读取一次。
+
+## 设计规范
+
+UI 修改前请阅读 [`docs/DESIGN.md`](docs/DESIGN.md)。要点：
+
+- **色彩克制**：以 `zinc-900` / 白为主，仅在聚焦、选中状态保留极淡提示色
+- **细线边框**：`border border-zinc-200`，无大面积渐变
+- **极淡阴影**：如 `shadow-[0_1px_2px_rgb(0,0,0,0.05)]`，避免 `shadow-md` / `shadow-2xl`
+
+## 浏览器兼容性
+
+| 浏览器 | 最低版本 |
+|--------|----------|
+| Chrome | 88+ |
+| Edge | 88+ |
+| Brave | 1.19+ |
+
+## 许可证
+
+[ISC](LICENSE)
