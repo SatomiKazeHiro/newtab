@@ -1,2 +1,9 @@
 @import "tailwindcss";
 @source "../";
+
+/* 与 index.html 内联底色保持一致，避免首帧闪白及挂载前后色差 */
+html,
+body,
+#app {
+  background-color: #09090b;
+}

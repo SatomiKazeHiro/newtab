@@ -3,6 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <title>New Tab</title>
+    <!--
+      在 CSS/JS 加载前就给定深色底，避免扩展页首帧闪白。
+      注意：不要设置 color-scheme: dark —— 它会把整页滚动条与原生控件渲染成暗色，
+      而设置面板等 UI 是浅色的，会破坏原有视觉风格。深色首帧只靠下面的背景色即可。
+    -->
+    <style>
+      html,
+      body,
+      #app {
+        height: 100%;
+        margin: 0;
+        background: #09090b;
+      }
+      body {
+        overflow: hidden;
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>

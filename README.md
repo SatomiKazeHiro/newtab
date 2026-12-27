@@ -66,6 +66,7 @@
     │   └── Setting.js         # 配置模块注册表
     ├── newtab/                # 新标签页 Vue 应用
     │   ├── App.vue / main.js / index.html / style.css
+    │   ├── background-boot.js         # 挂载前读取配置并预解码首屏背景图
     │   ├── features/
     │   │   ├── AppGrid.vue            # 应用网格（拖拽 + 分页）
     │   │   ├── BackgroundLayer.vue    # 背景层（轮播状态机）

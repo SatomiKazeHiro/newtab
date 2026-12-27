@@ -8,7 +8,6 @@ import { engineLabel } from "../i18n/index.js";
 import {
   currentEngine,
   engines,
-  loadEngine,
   resolveEngineIcon,
 } from "../composables/useSearchEngine.js";
 import { buildSearchUrl } from "../../core/newtab/Search.js";
@@ -138,10 +137,9 @@ const applySuggestion = async () => {
   }
 };
 
-onMounted(async () => {
+onMounted(() => {
+  // 搜索引擎配置已在 main.js 挂载前由 loadEngine() 预读，这里只注册键盘监听
   keyListener = new KeyListener(handleKeyNavigation);
-  // 加载保存的引擎设置
-  await loadEngine();
 });
 
 onBeforeUnmount(() => {

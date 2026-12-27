@@ -1,14 +1,31 @@
 <script setup>
-import { ref, onMounted, defineAsyncComponent } from "vue";
+import { ref, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { Settings, Component } from "@lucide/vue";
 import { SettingsModal } from "./features/setting/index.js";
 import BackgroundLayer from "./features/BackgroundLayer.vue";
 import SearchEngine from "./features/SearchEngine.vue";
 import AppGrid from "./features/AppGrid.vue";
-import { getSettings, saveSettings } from "../utils/db";
+import { saveSettings } from "../utils/db";
 import { DEFAULT_CSS_BG, migrateBgConfig } from "../core/newtab/Background.js";
-import { defaultApps } from "./features/setting/defaultApps.js";
+
+const props = defineProps({
+  /** 挂载前预读的背景配置（null 表示首次安装或无数据，使用默认值） */
+  initialConfig: {
+    type: Object,
+    default: null,
+  },
+  /** 挂载前预读的应用配置（null 时由 main.js 写入内置默认应用） */
+  initialApps: {
+    type: Object,
+    default: null,
+  },
+  /** 挂载前预解码的首屏背景（图片/轮播首图已就绪的 Blob URL） */
+  initialBoot: {
+    type: Object,
+    default: null,
+  },
+});
 
 const { t } = useI18n();
 
@@ -31,51 +48,40 @@ const bgConfig = ref({
   maskColor: "rgba(0,0,0,0.15)",
   blur: 0,
   slideshowInterval: 10000,
+  ...(props.initialConfig ? migrateBgConfig(props.initialConfig) : {}),
 });
 
-const appsConfig = ref({
-  rows: 3,
-  cols: 5,
-  list: [],
-});
-
-const loadConfig = async () => {
-  const config = await getSettings();
-  if (config) {
-    // 旧版配置（bgFile/bgSlides 共用字段）加载时一次性迁移为按模式独立字段
-    bgConfig.value = { ...bgConfig.value, ...migrateBgConfig(config) };
-  }
-  const apps = await getSettings("apps");
-  if (apps) {
-    appsConfig.value = apps;
-  } else {
-    // 首次安装：写入内置默认应用（用户后续可自由编辑/删除，不再还原）
-    const seed = { rows: 3, cols: 5, list: [...defaultApps] };
-    await saveSettings(seed, "apps");
-    appsConfig.value = seed;
-  }
-};
+const appsConfig = ref(
+  props.initialApps || {
+    rows: 3,
+    cols: 5,
+    list: [],
+  },
+);
 
 const handleSaveSettings = async (newConfig) => {
-  await saveSettings(newConfig);
-  await saveSettings(0, "currentSlideIndex");
+  // 先切换内存配置立即生效，避免落盘期间仍显示旧背景（如旧的 CSS 渐变）
+  const prev = bgConfig.value;
   bgConfig.value = newConfig;
+  try {
+    await saveSettings(newConfig);
+    await saveSettings(0, "currentSlideIndex");
+  } catch (err) {
+    console.error("保存背景配置失败:", err);
+    bgConfig.value = prev;
+  }
 };
 
 const handleSaveApps = async (newAppsConfig) => {
   await saveSettings(newAppsConfig, "apps");
   appsConfig.value = newAppsConfig;
 };
-
-onMounted(() => {
-  loadConfig();
-});
 </script>
 
 <template>
   <div class="h-screen w-screen overflow-hidden relative font-sans text-white">
     <!-- Background Layer -->
-    <BackgroundLayer :config="bgConfig" />
+    <BackgroundLayer :config="bgConfig" :boot="initialBoot" />
 
     <!-- Content Wrapper -->
     <div class="relative z-10 h-full flex flex-col items-center pt-[clamp(60px,10vh,140px)]">

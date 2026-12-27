@@ -63,6 +63,7 @@ src/
 │   │                    #   Backup.js（备份清单构建/ ZIP 打包 / 导入校验，结构见文件头注释）
 ├── newtab/              # 新标签页 Vue 应用
 │   ├── index.html / main.js / App.vue / style.css
+│   ├── background-boot.js  # 挂载前预解码首屏背景图（配合 main.js 实现首帧无闪白、无淡入等待）
 │   ├── features/        # 业务功能组件：BackgroundLayer、SearchEngine、AppGrid、ColorPicker、
 │   │   │                #   CompCaseModal（开发用组件展示）、setting/（SettingsModal、四个设置子页
 │   │   │                #   Background/Search/App/PluginSetting 及统一表单行组件 SettingRow）

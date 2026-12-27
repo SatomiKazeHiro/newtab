@@ -29,7 +29,8 @@ export const resolveEngineIcon = (icon) => {
   return icon || '';
 };
 
-const _engines = ref([]);
+// 初始值使用默认引擎作为兜底：正常情况下 main.js 挂载前会通过 loadEngine() 覆盖为持久化配置
+const _engines = ref(createDefaultSearchConfig().engines);
 
 /** 全部搜索引擎（响应式，只读） */
 export const engines = computed(() => _engines.value);
