@@ -88,8 +88,8 @@ src/
 
 `src/core/newtab/Backup.js` 为纯逻辑模块（不依赖 Vue / IDB）：
 
-- `buildBackup(snapshot, { includeMedia })` → `{ manifest, files }`；`packBackupZip(manifest, files)` → `Uint8Array`；`parseBackupBytes(bytes)` → 校验后的 `{ background, apps, searchConfig, locale }`。
-- ZIP 结构：`backup.json`（`format: "newtab-backup"`、`schemaVersion: 1`、`includesMedia`、`data.*`、`assets[]`）+ `assets/`（媒体 STORE 不压缩；仅配置导出为同一清单的纯 JSON，无媒体）。
+- `buildBackup(snapshot)` → `{ manifest, files }`；`packBackupZip(manifest, files)` → `Uint8Array`；`parseBackupBytes(bytes)` → 校验后的 `{ background, apps, searchConfig, locale }`。
+- ZIP 结构：`backup.json`（`format: "newtab-backup"`、`schemaVersion: 1`、`data.*`、`assets[]`）+ `assets/`（媒体 STORE 不压缩）。仅支持完整备份 ZIP，不接受单独 JSON 文件。
 - 导入错误统一抛 `BackupError(code, params)`，i18n 文案在 `plugin.backup.errors.*`；`schemaVersion` 高于当前时拒绝，后续低版本迁移在 `validateManifest` 中接版本链。
 - 入口在 `PluginSetting.vue`（「插件」Tab）：导出触发浏览器下载；导入解析成功后弹 `Modal` 二次确认，再用 `saveSettingsBatch` 单事务覆盖 `config` / `apps` / `searchConfig` / `locale` 与 `currentSlideIndex: 0`，随后 `location.reload()`。备份模块通过动态 `import()` 懒加载，不进入首屏包。
 

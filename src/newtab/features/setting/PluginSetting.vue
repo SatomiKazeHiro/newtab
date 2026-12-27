@@ -84,43 +84,28 @@ const triggerDownload = (blob, filename) => {
 
 // ==================== 导出 ====================
 
-const exporting = ref(null); // null | 'full' | 'config'
-const exportMessage = ref("");
-const exportError = ref(false);
+const exporting = ref(false);
+const exportError = ref("");
 
-/**
- * 导出备份
- * @param {boolean} includeMedia - true 完整 ZIP；false 仅配置 JSON
- */
-const handleExport = async (includeMedia) => {
+/** 导出完整备份（配置 + 背景媒体） */
+const handleExport = async () => {
   if (exporting.value) return;
-  exporting.value = includeMedia ? "full" : "config";
-  exportMessage.value = "";
-  exportError.value = false;
+  exporting.value = true;
+  exportError.value = "";
   try {
     const { buildBackup, packBackupZip } = await loadBackupModule();
     const snapshot = await readSnapshot();
-    const { manifest, files } = await buildBackup(snapshot, { includeMedia });
-    if (includeMedia) {
-      const zipBytes = await packBackupZip(manifest, files);
-      triggerDownload(
-        new Blob([zipBytes], { type: "application/zip" }),
-        `newtab-backup-${dateStamp()}.zip`,
-      );
-    } else {
-      const json = JSON.stringify(manifest, null, 2);
-      triggerDownload(
-        new Blob([json], { type: "application/json" }),
-        `newtab-config-${dateStamp()}.json`,
-      );
-    }
-    exportMessage.value = t("plugin.backup.exportStarted");
+    const { manifest, files } = await buildBackup(snapshot);
+    const zipBytes = await packBackupZip(manifest, files);
+    triggerDownload(
+      new Blob([zipBytes], { type: "application/zip" }),
+      `newtab-backup-${dateStamp()}.zip`,
+    );
   } catch (err) {
     console.error("导出备份失败:", err);
-    exportError.value = true;
-    exportMessage.value = errorText(err);
+    exportError.value = errorText(err);
   } finally {
-    exporting.value = null;
+    exporting.value = false;
   }
 };
 
@@ -228,34 +213,15 @@ const cancelImport = () => {
           <Button
             size="sm"
             variant="secondary"
-            :loading="exporting === 'full'"
-            :disabled="!!exporting"
-            @click="handleExport(true)"
+            :loading="exporting"
+            :disabled="exporting"
+            @click="handleExport"
           >
             <template #icon><Download :size="14" /></template>
-            {{ t("plugin.backup.exportFull") }}
+            {{ t("plugin.backup.exportButton") }}
           </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            :loading="exporting === 'config'"
-            :disabled="!!exporting"
-            @click="handleExport(false)"
-          >
-            <template #icon><Download :size="14" /></template>
-            {{ t("plugin.backup.exportConfig") }}
-          </Button>
+          <span v-if="exportError" class="text-xs text-red-500">{{ exportError }}</span>
         </div>
-        <p
-          v-if="exportMessage"
-          class="mt-2 text-xs"
-          :class="exportError ? 'text-red-500' : 'text-zinc-400'"
-        >
-          {{ exportMessage }}
-        </p>
-        <p v-else class="mt-2 text-xs text-zinc-400">
-          {{ t("plugin.backup.exportHint") }}
-        </p>
       </SettingRow>
 
       <!-- 导入 -->
@@ -271,13 +237,12 @@ const cancelImport = () => {
             <template #icon><Upload :size="14" /></template>
             {{ t("plugin.backup.importButton") }}
           </Button>
-          <span class="text-xs text-zinc-400">{{ t("plugin.backup.importHint") }}</span>
+          <span v-if="importError" class="text-xs text-red-500">{{ importError }}</span>
         </div>
-        <p v-if="importError" class="mt-2 text-xs text-red-500">{{ importError }}</p>
         <input
           ref="fileInputRef"
           type="file"
-          accept=".zip,.json,application/zip,application/json"
+          accept=".zip,application/zip"
           class="hidden"
           @change="handleFilePicked"
         />

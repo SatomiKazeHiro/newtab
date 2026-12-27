@@ -3,7 +3,6 @@
  *
  * 备份为 ZIP 包：`backup.json`（清单与全部配置）+ `assets/`（背景图片 / 视频 / 轮播图）。
  * - 媒体文件使用 STORE（不压缩）打包：图片与视频本身已压缩，避免无意义的 CPU 开销
- * - 同时支持「仅配置」：同一份清单 JSON（`includesMedia: false`，媒体字段为空）直接导出为 .json
  * - 导入时严格校验清单、路径与各类资源大小上限，全部通过后再由调用方原子写入 IndexedDB
  *
  * 清单结构（schemaVersion = 1）：
@@ -12,7 +11,6 @@
  *   "format": "newtab-backup",
  *   "schemaVersion": 1,
  *   "exportedAt": "2026-12-27T03:45:00.000Z",
- *   "includesMedia": true,
  *   "data": {
  *     "background": {
  *       "bgType": "image", "cssBg": "...", "maskColor": "...", "blur": 0,
@@ -50,11 +48,11 @@ export const BACKUP_JSON_NAME = "backup.json";
 
 const MB = 1024 * 1024;
 
-/** 单个备份文件（zip / json）大小上限 */
+/** 单个备份包大小上限 */
 export const MAX_BACKUP_BYTES = 256 * MB;
 
 /** 清单 JSON 大小上限（含内嵌的图标 dataURL） */
-export const MAX_CONFIG_JSON_BYTES = 16 * MB;
+const MAX_MANIFEST_BYTES = 16 * MB;
 
 /** 解压后所有条目总大小上限（防 zip 炸弹） */
 const MAX_UNCOMPRESSED_BYTES = 256 * MB;
@@ -157,10 +155,9 @@ const clampInt = (value, min, max, fallback) => {
 /**
  * 构建备份清单与资源文件（不打包、不落盘）
  * @param {{background?: Object, apps?: Object, searchConfig?: Object, locale?: string|null}} snapshot
- * @param {{includeMedia?: boolean}} [options]
  * @returns {Promise<{manifest: Object, files: Record<string, Uint8Array>}>}
  */
-export async function buildBackup(snapshot, { includeMedia = true } = {}) {
+export async function buildBackup(snapshot) {
   const files = {};
   const assets = [];
   let assetIndex = 0;
@@ -194,17 +191,13 @@ export async function buildBackup(snapshot, { includeMedia = true } = {}) {
 
   const bgRaw = migrateBgConfig(snapshot?.background || {}) || {};
 
-  let imageFile = null;
-  let videoFile = null;
-  let slideFiles = [];
-  if (includeMedia) {
-    imageFile = await addAsset(bgRaw.imageFile, "image");
-    videoFile = await addAsset(bgRaw.videoFile, "video");
-    if (Array.isArray(bgRaw.slideFiles)) {
-      for (const file of bgRaw.slideFiles) {
-        const ref = await addAsset(file, "slide");
-        if (ref) slideFiles.push(ref);
-      }
+  const imageFile = await addAsset(bgRaw.imageFile, "image");
+  const videoFile = await addAsset(bgRaw.videoFile, "video");
+  const slideFiles = [];
+  if (Array.isArray(bgRaw.slideFiles)) {
+    for (const file of bgRaw.slideFiles) {
+      const ref = await addAsset(file, "slide");
+      if (ref) slideFiles.push(ref);
     }
   }
 
@@ -235,7 +228,6 @@ export async function buildBackup(snapshot, { includeMedia = true } = {}) {
     format: BACKUP_FORMAT,
     schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
-    includesMedia: includeMedia,
     data: {
       background,
       apps,
@@ -280,7 +272,7 @@ export function packBackupZip(manifest, files) {
 /**
  * 校验清单并还原为可直接写入存储的快照
  * @param {Object} manifest
- * @param {Map<string, Uint8Array>|null} assetFiles - 压缩包内资源内容；纯 JSON 导入时为 null
+ * @param {Map<string, Uint8Array>} assetFiles - 压缩包内资源内容
  * @returns {{background: Object, apps: Object, searchConfig: Object, locale: string|null}}
  */
 function validateManifest(manifest, assetFiles) {
@@ -331,7 +323,7 @@ function validateManifest(manifest, assetFiles) {
     }
     const path = ref.asset;
     const meta = assetMeta.get(path);
-    const bytes = assetFiles?.get(path);
+    const bytes = assetFiles.get(path);
     if (!meta || !bytes) {
       throw new BackupError("missingAsset", { path });
     }
@@ -487,26 +479,6 @@ function validateManifest(manifest, assetFiles) {
   return { background, apps, searchConfig, locale };
 }
 
-/** 解析纯 JSON 备份（仅配置） */
-function parseConfigJson(bytes) {
-  if (bytes.length > MAX_CONFIG_JSON_BYTES) {
-    throw new BackupError("tooLarge");
-  }
-  let text;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    throw new BackupError("invalidArchive");
-  }
-  let manifest;
-  try {
-    manifest = JSON.parse(text);
-  } catch {
-    throw new BackupError("invalidArchive");
-  }
-  return validateManifest(manifest, null);
-}
-
 /** 解析 ZIP 备份 */
 function parseZip(bytes) {
   return new Promise((resolve, reject) => {
@@ -527,7 +499,7 @@ function parseZip(bytes) {
           // 跳过目录条目
           if (name.endsWith("/")) return false;
           if (name === BACKUP_JSON_NAME) {
-            if (info.originalSize > MAX_CONFIG_JSON_BYTES) {
+            if (info.originalSize > MAX_MANIFEST_BYTES) {
               violation = "tooLarge";
               return false;
             }
@@ -590,7 +562,7 @@ function parseZip(bytes) {
 }
 
 /**
- * 解析备份文件内容（自动识别 ZIP 完整备份 / 纯 JSON 配置）
+ * 解析备份文件内容（ZIP 包）
  * @param {Uint8Array|ArrayBuffer} input
  * @returns {Promise<{background: Object, apps: Object, searchConfig: Object, locale: string|null}>}
  */
@@ -603,7 +575,7 @@ export async function parseBackupBytes(input) {
     bytes[0] === 0x50 &&
     bytes[1] === 0x4b &&
     (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07);
+  if (!isZip) throw new BackupError("invalidFormat");
 
-  if (isZip) return parseZip(bytes);
-  return parseConfigJson(bytes);
+  return parseZip(bytes);
 }

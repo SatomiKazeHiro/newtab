@@ -23,7 +23,7 @@
 - **个性化背景**：CSS 渐变（默认）/ 单张图片 / 单个视频 / 图片轮播四种模式，支持遮罩颜色、模糊度、轮播间隔
 - **应用快捷方式网格**：可配置行列数、内置 16 个常用应用（GitHub、ChatGPT、DeepSeek、Notion、Figma、B 站、抖音、知乎、掘金 等），支持拖拽排序、新增、删除、自定义图标（上传或选择内置 `builtin:*` 令牌）
 - **设置面板**：背景 / 搜索 / 应用 / 插件 四个 Tab，支持简体中文 / English 切换，本地缓存改动，点击保存才生效
-- **数据备份**：在「插件」Tab 导出完整备份（`.zip`，含配置与背景图片 / 视频 / 轮播）或仅配置（`.json`），导入前校验文件并二次确认，原子覆盖当前数据后刷新页面
+- **数据备份**：在「插件」Tab 导出完整备份（`.zip`，含全部设置与背景图片 / 视频 / 轮播资源），导入前校验文件并二次确认，原子覆盖当前数据后刷新页面
 
 ### 🔧 浏览器扩展能力
 
@@ -136,10 +136,9 @@ pnpm build
 
 实现在 `src/core/newtab/Backup.js`，入口为设置面板「插件」Tab 的数据备份区：
 
-- **完整备份**（`newtab-backup-YYYYMMDD-HHmmss.zip`）：`backup.json` 清单 + `assets/` 媒体目录。媒体使用 STORE 不压缩，清单 deflate 压缩。
-- **仅配置**（`newtab-config-YYYYMMDD-HHmmss.json`）：同一份清单结构（`includesMedia: false`，媒体字段为空），不包含任何媒体文件。
+- **备份文件**（`newtab-backup-YYYYMMDD-HHmmss.zip`）：`backup.json` 清单 + `assets/` 媒体目录。媒体使用 STORE 不压缩，清单 deflate 压缩。
 - 清单包含 `format: "newtab-backup"`、独立的 `schemaVersion`（当前为 1）、`data.background / apps / searchConfig / preferences.locale` 与 `assets[]` 元数据（路径、原始文件名、MIME、大小）。
-- **导入校验**：识别 ZIP 或 JSON；只接受 `backup.json` 与 `assets/*` 条目，拒绝目录穿越、超限条目与总展开体积超限（防 zip 炸弹）；逐项校验 URL（仅 http/https）、图标（`builtin:*` 或 `data:image/`）、媒体 MIME 与大小（图片/轮播单张 5MB、视频 30MB）。
+- **导入校验**：识别 ZIP 格式；只接受 `backup.json` 与 `assets/*` 条目，拒绝目录穿越、超限条目与总展开体积超限（防 zip 炸弹）；逐项校验 URL（仅 http/https）、图标（`builtin:*` 或 `data:image/`）、媒体 MIME 与大小（图片/轮播单张 5MB、视频 30MB）。
 - **覆盖写入**：通过 `saveSettingsBatch` 在单个 IndexedDB 事务内写入 `config` / `apps` / `searchConfig` / `locale` 并把 `currentSlideIndex` 置 0，成功后刷新页面；任一步失败不会改动现有数据。
 
 ## 设计规范
