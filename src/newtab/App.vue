@@ -1,8 +1,7 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, defineAsyncComponent } from "vue";
 import { Settings, Component } from "@lucide/vue";
 import { SettingsModal } from "./features/setting/index.js";
-import CompCaseModal from "./features/CompCaseModal.vue";
 import BackgroundLayer from "./features/BackgroundLayer.vue";
 import SearchEngine from "./features/SearchEngine.vue";
 import AppGrid from "./features/AppGrid.vue";
@@ -10,7 +9,12 @@ import { getSettings, saveSettings } from "../utils/db";
 import { DEFAULT_CSS_BG, migrateBgConfig } from "../core/newtab/Background.js";
 import { defaultApps } from "./features/setting/defaultApps.js";
 
-const MODE = ref(import.meta.env.MODE);
+// 仅开发模式加载组件展示：生产构建时 import.meta.env.DEV 为 false，
+// 该分支及其依赖的所有 Demo 组件会被 Rollup 裁剪，不进入产物
+const IS_DEV = import.meta.env.DEV;
+const CompCaseModal = IS_DEV
+  ? defineAsyncComponent(() => import("./features/CompCaseModal.vue"))
+  : null;
 const showSettings = ref(false);
 const showCompCase = ref(false);
 
@@ -97,7 +101,7 @@ onMounted(() => {
       @save-apps="handleSaveApps"
     />
 
-    <template v-if="MODE === 'development'">
+    <template v-if="IS_DEV">
       <!-- Component Showcase Button (Left Bottom) -->
       <div
         title="组件展示"
