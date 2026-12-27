@@ -13,9 +13,10 @@ import { loadEngine } from "./composables/useSearchEngine.js";
  * 避免首帧先渲染默认 CSS 背景、再读取 IndexedDB 切到图片/视频
  */
 const loadInitialData = async () => {
-  const [rawConfig, rawApps] = await Promise.all([
+  const [rawConfig, rawApps, rawFocusMode] = await Promise.all([
     getSettings(),
     getSettings("apps"),
+    getSettings("focusMode"),
     // 搜索配置同时预读：挂载前填充引擎列表，避免首帧胶囊无高度、图标显示 "?"
     loadEngine(),
   ]);
@@ -38,12 +39,12 @@ const loadInitialData = async () => {
     boot = await prepareBootBackground(config, slideIndex);
   }
 
-  return { config, apps, boot };
+  return { config, apps, boot, focusMode: Boolean(rawFocusMode) };
 };
 
 const initialData = loadInitialData().catch((err) => {
   console.error("读取初始配置失败:", err);
-  return { config: null, apps: null, boot: null };
+  return { config: null, apps: null, boot: null, focusMode: false };
 });
 
 // 语言偏好与配置并行读取，全部完成后再挂载，避免首屏闪烁
@@ -52,6 +53,7 @@ Promise.all([loadLocale(), initialData]).then(([, data]) => {
     initialConfig: data.config,
     initialApps: data.apps,
     initialBoot: data.boot,
+    initialFocusMode: data.focusMode,
   })
     .use(i18n)
     .mount("#app");

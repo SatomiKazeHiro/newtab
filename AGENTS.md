@@ -6,7 +6,7 @@
 
 **newtab** 是一个基于 **Vite + Manifest V3** 的 Chrome 浏览器扩展，主要提供：
 
-1. **自定义新标签页**：覆盖浏览器默认新标签页，包含搜索引擎切换（谷歌 / 必应 / 百度）、可配置背景（CSS 渐变[默认] / 图片 / 视频 / 轮播）、应用快捷方式网格、设置面板。
+1. **自定义新标签页**：覆盖浏览器默认新标签页，包含搜索引擎切换（谷歌 / 必应 / 百度）、可配置背景（CSS 渐变[默认] / 图片 / 视频 / 轮播）、应用快捷方式网格、设置面板、沉浸模式（隐藏网格并淡化搜索区，右下角按钮切换，状态存 `focusMode`）。
 2. **Google 搜索增强**：在 Google 图片搜索结果页注入一个尺寸筛选面板（浮动列出搜索结果中图片的尺寸，点击可定位）。
 3. **后台 Service Worker**：目前仅处理 `download` 类型的下载消息（`chrome.downloads.download`）。
 
@@ -83,7 +83,7 @@ src/
 
 - 数据库名 `pandora_db`，版本 1，单一对象仓库 `settings`（key-value 结构）。
 - 导出 `dbPromise`、`getSettings(key = 'config')`、`saveSettings(val, key = 'config')`、`saveSettingsBatch(entries)`（单事务批量写入）。
-- 已使用的 key：`'config'`（背景配置）、`'apps'`（应用网格配置）、`'searchConfig'`（搜索配置：`{ version, currentId, engines[] }`，引擎含 id/name/url[带 %s 占位符]/icon[builtin 令牌或 dataURL]/builtin，结构见 `src/core/newtab/Search.js` 头部注释）、`'currentSlideIndex'`（轮播索引）、`'locale'`（界面语言 `zh-CN` / `en`）。旧 key `'searchEngine'`（字符串）已废弃，仅在迁移时读取。新增持久化数据请沿用该封装与新 key。
+- 已使用的 key：`'config'`（背景配置）、`'apps'`（应用网格配置）、`'searchConfig'`（搜索配置：`{ version, currentId, engines[] }`，引擎含 id/name/url[带 %s 占位符]/icon[builtin 令牌或 dataURL]/builtin，结构见 `src/core/newtab/Search.js` 头部注释）、`'currentSlideIndex'`（轮播索引）、`'locale'`（界面语言 `zh-CN` / `en`）、`'focusMode'`（沉浸模式开关，boolean）。旧 key `'searchEngine'`（字符串）已废弃，仅在迁移时读取。新增持久化数据请沿用该封装与新 key。
 
 ### 备份导入导出
 

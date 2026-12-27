@@ -21,6 +21,10 @@
     "unmute": "开启声音",
     "componentShowcase": "组件展示"
   },
+  "focusMode": {
+    "enter": "进入沉浸模式",
+    "exit": "退出沉浸模式"
+  },
   "nav": {
     "background": "背景",
     "search": "搜索",

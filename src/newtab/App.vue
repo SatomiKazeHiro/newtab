@@ -1,7 +1,7 @@
 <script setup>
-import { ref, defineAsyncComponent } from "vue";
+import { ref, watch, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
-import { Settings, Component } from "@lucide/vue";
+import { Settings, Component, Eye, EyeOff } from "@lucide/vue";
 import { SettingsModal } from "./features/setting/index.js";
 import BackgroundLayer from "./features/BackgroundLayer.vue";
 import SearchEngine from "./features/SearchEngine.vue";
@@ -25,6 +25,11 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  /** 挂载前预读的沉浸模式开关 */
+  initialFocusMode: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const { t } = useI18n();
@@ -37,6 +42,30 @@ const CompCaseModal = IS_DEV
   : null;
 const showSettings = ref(false);
 const showCompCase = ref(false);
+
+// 沉浸模式：隐藏应用网格并淡化搜索区，突出背景内容
+const focusMode = ref(props.initialFocusMode);
+// 搜索区在沉浸模式下被用户操作（点击/输入）时恢复正常透明度，失焦后重新淡化。
+// 不用 :focus-within 是因为新标签页会 autofocus 输入框，那会让首帧误判为“正在输入”。
+const searchEngaged = ref(false);
+
+watch(focusMode, () => {
+  searchEngaged.value = false;
+});
+
+const toggleFocusMode = async () => {
+  focusMode.value = !focusMode.value;
+  try {
+    await saveSettings(focusMode.value, "focusMode");
+  } catch (err) {
+    console.error("保存沉浸模式失败:", err);
+  }
+};
+
+const handleSearchFocusOut = (e) => {
+  const root = e.currentTarget;
+  if (!root?.contains(e.relatedTarget)) searchEngaged.value = false;
+};
 
 // 初始默认配置：首次安装使用 CSS 渐变背景；每种背景模式使用独立字段
 const bgConfig = ref({
@@ -85,21 +114,61 @@ const handleSaveApps = async (newAppsConfig) => {
 
     <!-- Content Wrapper -->
     <div class="relative z-10 h-full flex flex-col items-center pt-[clamp(60px,10vh,140px)]">
-      <!-- 搜索引擎：固定在上方 -->
-      <SearchEngine class="shrink-0" />
-      <!-- 应用网格：占据剩余空间并居中 -->
+      <!-- 搜索引擎：固定在上方；沉浸模式下淡化，用户操作时恢复正常 -->
+      <SearchEngine
+        class="shrink-0 transition-opacity duration-300"
+        :class="focusMode && !searchEngaged ? 'opacity-40' : 'opacity-100'"
+        @pointerdown="searchEngaged = true"
+        @keydown="searchEngaged = true"
+        @focusout="handleSearchFocusOut"
+      />
+      <!-- 应用网格：占据剩余空间并居中；沉浸模式下淡出隐藏且不可交互 -->
       <div class="flex-1 flex items-center justify-center w-full pt-[clamp(24px,4vh,56px)] pb-[min(4vh,40px)] px-[clamp(16px,12vw,240px)]">
-        <AppGrid :apps-config="appsConfig" />
+        <div
+          class="w-full transition-all duration-300 ease-out"
+          :class="
+            focusMode
+              ? 'opacity-0 translate-y-2 scale-[0.98] pointer-events-none'
+              : 'opacity-100 translate-y-0 scale-100'
+          "
+          :inert="focusMode ? '' : null"
+          :aria-hidden="focusMode ? 'true' : null"
+        >
+          <AppGrid :apps-config="appsConfig" />
+        </div>
       </div>
     </div>
 
-    <!-- Settings Button (Right Bottom) -->
+    <!-- 右下角悬浮按钮：沉浸模式切换 + 设置 -->
     <div
-      :title="t('common.settings')"
-      class="fixed bottom-8 right-8 rounded-full bg-black/50 shadow-lg transition-all hover:bg-black/60 p-2 text-3xl text-white/60 hover:text-white/80 cursor-pointer z-20"
-      @click="showSettings = true"
+      class="fixed bottom-8 right-8 z-20 flex items-center gap-3 transition-opacity duration-300"
+      :class="
+        focusMode ? 'opacity-50 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
+      "
     >
-      <Settings :size="30" />
+      <button
+        type="button"
+        :title="focusMode ? t('focusMode.exit') : t('focusMode.enter')"
+        :aria-label="focusMode ? t('focusMode.exit') : t('focusMode.enter')"
+        :aria-pressed="focusMode"
+        class="rounded-full shadow-lg transition-all p-2 cursor-pointer"
+        :class="
+          focusMode
+            ? 'bg-white/20 text-white ring-1 ring-white/40 hover:bg-white/25'
+            : 'bg-black/50 text-white/60 hover:bg-black/60 hover:text-white/80'
+        "
+        @click="toggleFocusMode"
+      >
+        <Eye v-if="focusMode" :size="30" />
+        <EyeOff v-else :size="30" />
+      </button>
+      <div
+        :title="t('common.settings')"
+        class="rounded-full bg-black/50 shadow-lg transition-all hover:bg-black/60 p-2 text-3xl text-white/60 hover:text-white/80 cursor-pointer"
+        @click="showSettings = true"
+      >
+        <Settings :size="30" />
+      </div>
     </div>
 
     <!-- Settings Modal -->

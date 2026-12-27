@@ -21,6 +21,10 @@
     "unmute": "Unmute",
     "componentShowcase": "Component showcase"
   },
+  "focusMode": {
+    "enter": "Enter focus mode",
+    "exit": "Exit focus mode"
+  },
   "nav": {
     "background": "Background",
     "search": "Search",
