@@ -24,7 +24,7 @@
 | 图标 | Boxicons（本地拷贝于 `src/lib/boxicons.v2/`） |
 | 其他依赖 | sortablejs（应用网格拖拽排序）、gridstack、lodash、string-similarity（部分依赖可能尚未在源码中使用） |
 
-注意：`package.json` 中同时声明了 React 相关依赖（`react`、`@vitejs/plugin-react`），但当前源码没有使用 React；`vite.config.js` 中保留了 react 插件。
+注意：`package.json` 中部分依赖（`gridstack`、`string-similarity`）可能尚未在源码中使用。
 
 ## 构建与开发命令
 
@@ -48,7 +48,7 @@ pnpm build         # 生产构建，输出到 dist/
 
 ```
 manifest.json            # Chrome 扩展清单（MV3），被 vite.config.js 直接引用
-vite.config.js           # Vite 配置：react/vue/crx 插件，别名 '@' → /src，dev 端口 9130
+vite.config.js           # Vite 配置：vue/crx 插件，别名 '@' → /src，dev 端口 9130
 postcss.config.js        # Tailwind 4 PostCSS 插件
 public/images/           # 静态资源（icons/、popup/、web/），构建时拷入 dist
 docs/kimi-code.md        # UI 设计规范（见下文"UI 设计规范"）

@@ -41,8 +41,6 @@
 | 图标 | [Lucide](https://lucide.dev/)（`@lucide/vue` 按需导入，tree-shakeable） |
 | 交互 | [SortableJS](https://github.com/SortableJS/Sortable)（应用网格拖拽） |
 
-> 注意：`package.json` 中同时声明了 React 依赖，但当前源码未使用；`vite.config.js` 中保留了 React 插件。
-
 ## 目录结构
 
 ```
