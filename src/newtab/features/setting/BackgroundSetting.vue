@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch, onBeforeUnmount } from "vue";
+import { useI18n } from "vue-i18n";
 import { Undo2, Upload, Images } from "@lucide/vue";
 import { RadioGroup, Slider, Button } from "../../components/index.js";
 import ColorPicker from "../ColorPicker.vue";
@@ -25,13 +26,15 @@ const localConfig = computed({
   },
 });
 
-// 背景模式选项
-const bgTypeOptions = [
-  { label: "CSS 背景", value: "css" },
-  { label: "单张图片", value: "image" },
-  { label: "单个视频", value: "video" },
-  { label: "图片轮播", value: "slideshow" },
-];
+const { t } = useI18n();
+
+// 背景模式选项（label 随语言切换）
+const bgTypeOptions = computed(() => [
+  { label: t("background.modes.css"), value: "css" },
+  { label: t("background.modes.image"), value: "image" },
+  { label: t("background.modes.video"), value: "video" },
+  { label: t("background.modes.slideshow"), value: "slideshow" },
+]);
 
 // CSS 背景预览值（配置缺失时回退到默认渐变）
 const cssBgPreview = computed(() => localConfig.value.cssBg || DEFAULT_CSS_BG);
@@ -54,13 +57,11 @@ const SIZE_LIMITS = {
 // 文件校验：类型必须匹配目标模式，且不超过大小限制
 const validateFile = (file, kind) => {
   if (!file.type.startsWith(`${kind}/`)) {
-    alert(`文件 ${file.name} 不是有效的${kind === "image" ? "图片" : "视频"}文件`);
+    alert(t("background.invalidFileType", { name: file.name, kind: t(`background.kinds.${kind}`) }));
     return false;
   }
   if (file.size > SIZE_LIMITS[kind]) {
-    alert(
-      `文件 ${file.name} 太大！${kind === "image" ? "图片不能超过 5MB" : "视频不能超过 30MB"}`,
-    );
+    alert(t("background.fileTooLarge", { name: file.name, limit: t(`background.limits.${kind}`) }));
     return false;
   }
   return true;
@@ -153,18 +154,18 @@ onBeforeUnmount(() => {
   <div>
     <!-- 面板标题 -->
     <div class="mb-5">
-      <h4 class="text-sm font-medium text-zinc-900">背景设置</h4>
-      <p class="mt-1 text-xs text-zinc-400">自定义新标签页的背景、遮罩与模糊效果</p>
+      <h4 class="text-sm font-medium text-zinc-900">{{ t("background.title") }}</h4>
+      <p class="mt-1 text-xs text-zinc-400">{{ t("background.description") }}</p>
     </div>
 
     <div class="space-y-5">
       <!-- 遮罩颜色 -->
-      <SettingRow label="遮罩颜色">
+      <SettingRow :label="t('background.maskColor')">
         <ColorPicker v-model:rgba="localConfig.maskColor" size="sm" />
       </SettingRow>
 
       <!-- 模糊度 -->
-      <SettingRow label="模糊度">
+      <SettingRow :label="t('background.blur')">
         <div class="flex items-center gap-3">
           <Slider
             v-model:value="localConfig.blur"
@@ -178,7 +179,7 @@ onBeforeUnmount(() => {
       </SettingRow>
 
       <!-- 背景模式 -->
-      <SettingRow label="背景模式">
+      <SettingRow :label="t('background.mode')">
         <RadioGroup
           v-model:value="localConfig.bgType"
           :options="bgTypeOptions"
@@ -188,7 +189,7 @@ onBeforeUnmount(() => {
       </SettingRow>
 
       <!-- CSS 背景预览 -->
-      <SettingRow v-if="localConfig.bgType === 'css'" label="背景预览" top>
+      <SettingRow v-if="localConfig.bgType === 'css'" :label="t('background.preview')" top>
         <div
           class="h-28 rounded-lg border border-zinc-200"
           :style="{ background: cssBgPreview }"
@@ -196,24 +197,24 @@ onBeforeUnmount(() => {
       </SettingRow>
 
       <!-- CSS 背景自定义 -->
-      <SettingRow v-if="localConfig.bgType === 'css'" label="自定义样式" top>
+      <SettingRow v-if="localConfig.bgType === 'css'" :label="t('background.customStyle')" top>
         <textarea
           v-model="localConfig.cssBg"
           rows="3"
           spellcheck="false"
-          placeholder="CSS background 值，如 linear-gradient(...)"
+          :placeholder="t('background.cssPlaceholder')"
           class="w-full px-2 py-1.5 text-xs font-mono leading-relaxed rounded-md border border-zinc-200 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-500 focus:border-zinc-500 resize-y"
         ></textarea>
         <div class="mt-2 flex justify-end">
           <Button size="sm" variant="secondary" @click="resetCssBg">
             <template #icon><Undo2 :size="14" /></template>
-            重置默认
+            {{ t("background.resetDefault") }}
           </Button>
         </div>
       </SettingRow>
 
       <!-- 单张图片 -->
-      <SettingRow v-if="localConfig.bgType === 'image'" label="上传图片" top>
+      <SettingRow v-if="localConfig.bgType === 'image'" :label="t('background.uploadImage')" top>
         <input
           ref="imageInputRef"
           type="file"
@@ -223,12 +224,12 @@ onBeforeUnmount(() => {
         />
         <Button size="sm" variant="secondary" @click="imageInputRef?.click()">
           <template #icon><Upload :size="14" /></template>
-          选择图片
+          {{ t("common.chooseImage") }}
         </Button>
         <div v-if="localConfig.imageFile" class="mt-2 text-xs text-zinc-500">
-          已选择: {{ localConfig.imageFile.name }}
+          {{ t("common.selectedFile", { name: localConfig.imageFile.name }) }}
         </div>
-        <div v-else class="mt-2 text-xs text-zinc-400">未选择任何文件</div>
+        <div v-else class="mt-2 text-xs text-zinc-400">{{ t("common.noFile") }}</div>
         <!-- 图片预览 -->
         <div
           v-if="imagePreviewUrl"
@@ -239,7 +240,7 @@ onBeforeUnmount(() => {
       </SettingRow>
 
       <!-- 单个视频 -->
-      <SettingRow v-if="localConfig.bgType === 'video'" label="上传视频" top>
+      <SettingRow v-if="localConfig.bgType === 'video'" :label="t('background.uploadVideo')" top>
         <input
           ref="videoInputRef"
           type="file"
@@ -249,12 +250,12 @@ onBeforeUnmount(() => {
         />
         <Button size="sm" variant="secondary" @click="videoInputRef?.click()">
           <template #icon><Upload :size="14" /></template>
-          选择视频
+          {{ t("common.chooseVideo") }}
         </Button>
         <div v-if="localConfig.videoFile" class="mt-2 text-xs text-zinc-500">
-          已选择: {{ localConfig.videoFile.name }}
+          {{ t("common.selectedFile", { name: localConfig.videoFile.name }) }}
         </div>
-        <div v-else class="mt-2 text-xs text-zinc-400">未选择任何文件</div>
+        <div v-else class="mt-2 text-xs text-zinc-400">{{ t("common.noFile") }}</div>
         <!-- 视频预览 -->
         <div
           v-if="videoPreviewUrl"
@@ -266,7 +267,7 @@ onBeforeUnmount(() => {
 
       <!-- 轮播设置 -->
       <template v-if="localConfig.bgType === 'slideshow'">
-        <SettingRow label="轮播图片" top>
+        <SettingRow :label="t('background.slideshowImages')" top>
           <input
             ref="slidesInputRef"
             type="file"
@@ -277,12 +278,12 @@ onBeforeUnmount(() => {
           />
           <Button size="sm" variant="secondary" @click="slidesInputRef?.click()">
             <template #icon><Images :size="14" /></template>
-            选择图片
+            {{ t("common.chooseImage") }}
           </Button>
           <div v-if="localConfig.slideFiles?.length" class="mt-2 text-xs text-zinc-500">
-            已选择 {{ localConfig.slideFiles.length }} 张图片
+            {{ t("common.selectedImages", { count: localConfig.slideFiles.length }) }}
           </div>
-          <div v-else class="mt-2 text-xs text-zinc-400">未选择任何文件</div>
+          <div v-else class="mt-2 text-xs text-zinc-400">{{ t("common.noFile") }}</div>
           <!-- 轮播图片缩略图 -->
           <div v-if="slidesPreviewUrls.length" class="mt-2 grid grid-cols-4 gap-2">
             <img
@@ -294,7 +295,7 @@ onBeforeUnmount(() => {
           </div>
         </SettingRow>
 
-        <SettingRow label="轮播间隔">
+        <SettingRow :label="t('background.interval')">
           <div class="flex items-center gap-2">
             <input
               type="number"

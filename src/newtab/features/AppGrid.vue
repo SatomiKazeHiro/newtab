@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { resolveAppIcon } from './setting/defaultApps.js';
+import { appLabel } from '../i18n/index.js';
 
 const props = defineProps({
   appsConfig: {
@@ -102,11 +103,11 @@ const handleWheel = (e) => {
               draggable="false"
             >
               <img v-if="app.icon" :src="resolveAppIcon(app.icon)" class="w-full h-full object-cover" draggable="false" />
-              <span v-else>{{ getFirstChar(app.name) }}</span>
+              <span v-else>{{ getFirstChar(appLabel(app)) }}</span>
             </div>
             <!-- 名称 -->
-            <span :title="app.name" class="text-[clamp(14px,1.8vmin,18px)] text-white/90 text-center max-w-[clamp(90px,12vmin,150px)] truncate group-hover:text-white transition-colors font-medium">
-              {{ app.name }}
+            <span :title="appLabel(app)" class="text-[clamp(14px,1.8vmin,18px)] text-white/90 text-center max-w-[clamp(90px,12vmin,150px)] truncate group-hover:text-white transition-colors font-medium">
+              {{ appLabel(app) }}
             </span>
           </div>
         </div>

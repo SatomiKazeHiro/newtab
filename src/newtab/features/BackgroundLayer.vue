@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch, onMounted, onUnmounted, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { VolumeX, Volume2 } from "@lucide/vue";
 import { getSettings, saveSettings } from "../../utils/db";
 import { DEFAULT_CSS_BG } from "../../core/newtab/Background.js";
@@ -20,6 +21,8 @@ const props = defineProps({
     }),
   },
 });
+
+const { t } = useI18n();
 
 const currentBgUrl = ref("");
 const isVideo = ref(false);
@@ -145,7 +148,7 @@ onUnmounted(() => {
     @click="isMuted = !isMuted"
     class="absolute top-4 right-4 rounded-full bg-black/50 shadow-lg transition-all hover:bg-black/60 p-2 text-md cursor-pointer z-20"
     :class="isMuted ? 'text-white/60 hover:text-white/80' : 'text-white bg-black/70'"
-    :title="isMuted ? '开启声音' : '静音'"
+    :title="isMuted ? t('common.unmute') : t('common.mute')"
   >
     <VolumeX v-if="isMuted" :size="18" />
     <Volume2 v-else :size="18" />

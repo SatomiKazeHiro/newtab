@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, computed, toRaw, markRaw } from "vue";
-import { X, Image as ImageIcon, Search as SearchIcon, AppWindow, Settings as CogIcon } from "@lucide/vue";
+import { useI18n } from "vue-i18n";
+import { X, Image as ImageIcon, Search as SearchIcon, AppWindow, Settings as CogIcon, Puzzle } from "@lucide/vue";
 import { Setting, Background } from "../../../core/newtab/Setting.js";
 import { DEFAULT_CSS_BG } from "../../../core/newtab/Background.js";
 import { migrateSearchConfig } from "../../../core/newtab/Search.js";
@@ -9,6 +10,7 @@ import { saveSearchConfig } from "../../composables/useSearchEngine.js";
 import BackgroundSetting from "./BackgroundSetting.vue";
 import SearchSetting from "./SearchSetting.vue";
 import AppSetting from "./AppSetting.vue";
+import PluginSetting from "./PluginSetting.vue";
 
 const props = defineProps({
   modelValue: Boolean,
@@ -17,15 +19,19 @@ const props = defineProps({
 
 const emit = defineEmits(["update:modelValue", "save", "save-apps"]);
 
-// 模块的显示名称与图标组件
-const moduleMeta = {
-  background: { name: "背景", icon: markRaw(ImageIcon) },
-  search: { name: "搜索", icon: markRaw(SearchIcon) },
-  app: { name: "应用", icon: markRaw(AppWindow) },
-};
-
 // 获取所有已注册的配置模块（registry 已包含 background 和 search）
+const { t } = useI18n();
+
+// 模块的显示名称与图标组件
+const getModuleMeta = () => ({
+  background: { name: t("nav.background"), icon: markRaw(ImageIcon) },
+  search: { name: t("nav.search"), icon: markRaw(SearchIcon) },
+  app: { name: t("nav.app"), icon: markRaw(AppWindow) },
+  plugin: { name: t("nav.plugin"), icon: markRaw(Puzzle) },
+});
+
 const settingModules = computed(() => {
+  const moduleMeta = getModuleMeta();
   const modules = [];
   const registry = Setting.getRegistry?.() || new Map([['background', Background]]);
   for (const [key] of registry) {
@@ -35,6 +41,12 @@ const settingModules = computed(() => {
       icon: moduleMeta[key]?.icon || markRaw(CogIcon),
     });
   }
+  // 插件级配置（不依赖配置类注册表，固定放在导航末尾）
+  modules.push({
+    key: "plugin",
+    name: moduleMeta.plugin.name,
+    icon: moduleMeta.plugin.icon,
+  });
   return modules;
 });
 
@@ -125,7 +137,7 @@ const handleCancel = () => {
         >
           <!-- 标题栏 -->
           <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200">
-            <h3 class="text-sm font-medium text-zinc-900">设置</h3>
+            <h3 class="text-sm font-medium text-zinc-900">{{ t("common.settings") }}</h3>
             <button
               @click="handleCancel"
               class="w-7 h-7 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 transition-colors"
@@ -168,16 +180,17 @@ const handleCancel = () => {
                 v-else-if="activeModuleKey === 'app'"
                 v-model="localConfig.app"
               />
+              <PluginSetting v-else-if="activeModuleKey === 'plugin'" />
             </div>
           </div>
 
           <!-- 底部按钮 -->
           <div class="flex justify-end gap-2 px-5 py-3 border-t border-zinc-200 bg-zinc-50/80">
             <Button variant="secondary" size="sm" @click="handleCancel">
-              取消
+              {{ t("common.cancel") }}
             </Button>
             <Button variant="primary" size="sm" @click="handleSave">
-              保存
+              {{ t("common.save") }}
             </Button>
           </div>
         </div>

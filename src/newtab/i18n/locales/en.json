@@ -1,0 +1,102 @@
+{
+  "page": {
+    "title": "New Tab"
+  },
+  "common": {
+    "settings": "Settings",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "add": "Add",
+    "addApp": "Add app",
+    "uploadIcon": "Upload icon",
+    "chooseImage": "Choose image",
+    "chooseVideo": "Choose video",
+    "noFile": "No file selected",
+    "selectedFile": "Selected: {name}",
+    "selectedImages": "{count} images selected",
+    "search": "Search",
+    "language": "Language",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "componentShowcase": "Component showcase"
+  },
+  "nav": {
+    "background": "Background",
+    "search": "Search",
+    "app": "Apps",
+    "plugin": "Extension"
+  },
+  "plugin": {
+    "title": "Extension",
+    "description": "General preferences for the extension"
+  },
+  "background": {
+    "title": "Background",
+    "description": "Customize the new tab background, mask and blur",
+    "maskColor": "Mask color",
+    "blur": "Blur",
+    "mode": "Background mode",
+    "modes": {
+      "css": "CSS",
+      "image": "Image",
+      "video": "Video",
+      "slideshow": "Slideshow"
+    },
+    "preview": "Preview",
+    "customStyle": "Custom CSS",
+    "cssPlaceholder": "CSS background value, e.g. linear-gradient(...)",
+    "resetDefault": "Reset",
+    "uploadImage": "Upload image",
+    "uploadVideo": "Upload video",
+    "slideshowImages": "Slideshow images",
+    "interval": "Interval",
+    "invalidFileType": "File {name} is not a valid {kind} file",
+    "fileTooLarge": "File {name} is too large! {limit}",
+    "kinds": {
+      "image": "image",
+      "video": "video"
+    },
+    "limits": {
+      "image": "Image must be 5MB or smaller",
+      "video": "Video must be 30MB or smaller"
+    }
+  },
+  "searchSetting": {
+    "title": "Search",
+    "description": "Choose the default search engine or add custom engines",
+    "engines": "Search engines",
+    "addEngine": "Add engine",
+    "namePlaceholder": "Name, e.g. Zhihu",
+    "urlPlaceholder": "Search URL, e.g. https://www.zhihu.com/search?q=%s",
+    "urlHint": "Use %s in the URL as the query placeholder; click the round icon to upload one",
+    "iconTooLarge": "Icon must be 1MB or smaller",
+    "nameRequired": "Please enter an engine name",
+    "invalidUrl": "Enter a valid search URL (http/https, containing the %s placeholder)"
+  },
+  "appSetting": {
+    "title": "Apps",
+    "description": "Manage the shortcut grid layout and apps; drag to reorder",
+    "gridLayout": "Grid layout",
+    "rows": "Rows",
+    "cols": "Columns",
+    "appList": "Apps",
+    "namePlaceholder": "Name",
+    "invalidUrl": "Enter a valid URL, e.g. https://example.com",
+    "iconTooLarge": "Icon must be 1MB or smaller"
+  },
+  "searchEngine": {
+    "placeholder": "Search with {name}..."
+  },
+  "engines": {
+    "google": "Google",
+    "bing": "Bing",
+    "baidu": "Baidu"
+  },
+  "apps": {
+    "doubao": "Doubao",
+    "douyin": "Douyin",
+    "zhihu": "Zhihu",
+    "juejin": "Juejin"
+  }
+}

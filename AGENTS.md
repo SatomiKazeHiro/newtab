@@ -21,6 +21,7 @@
 | 内容脚本 | jQuery + Less |
 | 样式 | Tailwind CSS 4.x（经 `@tailwindcss/postcss` 接入） |
 | 数据存储 | IndexedDB（`idb` 库封装） |
+| 国际化 | vue-i18n 11（`@intlify/unplugin-vue-i18n` 预编译语言包，正式界面文案走 `src/newtab/i18n/`） |
 | 图标 | Boxicons（本地拷贝于 `src/lib/boxicons.v2/`） |
 | 其他依赖 | sortablejs（应用网格拖拽排序）、gridstack、lodash、string-similarity（部分依赖可能尚未在源码中使用） |
 
@@ -65,6 +66,7 @@ src/
 │   │   │                #   及统一表单行组件 SettingRow）
 │   ├── components/      # 自研通用 UI 组件库（Button/Card/Modal/Table/Tree 等 20+ 个组件，
 │   │   │                #   每个组件目录内含 Demo.vue；index.js 统一导出，demo.js 汇总 Demo）
+│   ├── i18n/            # vue-i18n 入口（index.js）与语言包（locales/zh-CN.json、en.json）
 │   ├── composables/     # useSearchEngine.js（搜索引擎列表与当前引擎的响应式状态）
 │   ├── utils/           # key-listener.js（KeyListener 类）
 │   └── assets/icon/     # 搜索引擎 svg 图标
@@ -78,7 +80,7 @@ src/
 
 - 数据库名 `pandora_db`，版本 1，单一对象仓库 `settings`（key-value 结构）。
 - 导出 `dbPromise`、`getSettings(key = 'config')`、`saveSettings(val, key = 'config')`。
-- 已使用的 key：`'config'`（背景配置）、`'apps'`（应用网格配置）、`'searchConfig'`（搜索配置：`{ version, currentId, engines[] }`，引擎含 id/name/url[带 %s 占位符]/icon[builtin 令牌或 dataURL]/builtin，结构见 `src/core/newtab/Search.js` 头部注释）、`'currentSlideIndex'`（轮播索引）。旧 key `'searchEngine'`（字符串）已废弃，仅在迁移时读取。新增持久化数据请沿用该封装与新 key。
+- 已使用的 key：`'config'`（背景配置）、`'apps'`（应用网格配置）、`'searchConfig'`（搜索配置：`{ version, currentId, engines[] }`，引擎含 id/name/url[带 %s 占位符]/icon[builtin 令牌或 dataURL]/builtin，结构见 `src/core/newtab/Search.js` 头部注释）、`'currentSlideIndex'`（轮播索引）、`'locale'`（界面语言 `zh-CN` / `en`）。旧 key `'searchEngine'`（字符串）已废弃，仅在迁移时读取。新增持久化数据请沿用该封装与新 key。
 
 ## 代码风格与约定
 

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, defineAsyncComponent } from "vue";
+import { useI18n } from "vue-i18n";
 import { Settings, Component } from "@lucide/vue";
 import { SettingsModal } from "./features/setting/index.js";
 import BackgroundLayer from "./features/BackgroundLayer.vue";
@@ -8,6 +9,8 @@ import AppGrid from "./features/AppGrid.vue";
 import { getSettings, saveSettings } from "../utils/db";
 import { DEFAULT_CSS_BG, migrateBgConfig } from "../core/newtab/Background.js";
 import { defaultApps } from "./features/setting/defaultApps.js";
+
+const { t } = useI18n();
 
 // 仅开发模式加载组件展示：生产构建时 import.meta.env.DEV 为 false，
 // 该分支及其依赖的所有 Demo 组件会被 Rollup 裁剪，不进入产物
@@ -86,7 +89,7 @@ onMounted(() => {
 
     <!-- Settings Button (Right Bottom) -->
     <div
-      title="设置"
+      :title="t('common.settings')"
       class="fixed bottom-8 right-8 rounded-full bg-black/50 shadow-lg transition-all hover:bg-black/60 p-2 text-3xl text-white/60 hover:text-white/80 cursor-pointer z-20"
       @click="showSettings = true"
     >
@@ -104,7 +107,7 @@ onMounted(() => {
     <template v-if="IS_DEV">
       <!-- Component Showcase Button (Left Bottom) -->
       <div
-        title="组件展示"
+        :title="t('common.componentShowcase')"
         class="fixed bottom-8 left-8 rounded-full bg-black/50 shadow-lg transition-all hover:bg-black/60 p-2 text-3xl text-white/60 hover:text-white/80 cursor-pointer z-20"
         @click="showCompCase = true"
       >

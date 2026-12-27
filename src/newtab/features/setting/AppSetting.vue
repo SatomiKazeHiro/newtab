@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, onMounted, nextTick } from 'vue';
+import { useI18n } from 'vue-i18n';
 import Sortable from 'sortablejs';
 import { Trash2, GripVertical, Plus } from '@lucide/vue';
 import { Button } from '../../components/index.js';
@@ -14,6 +15,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:modelValue']);
+
+const { t } = useI18n();
 
 const localConfig = computed({
   get() {
@@ -68,7 +71,7 @@ const handleIconUpload = async (e, index) => {
   if (!file) return;
 
   if (file.size > 1024 * 1024) {
-    alert('图标大小不能超过 1MB');
+    alert(t('appSetting.iconTooLarge'));
     e.target.value = '';
     return;
   }
@@ -134,16 +137,16 @@ const handleUrlBlur = (app, index) => {
   <div>
     <!-- 面板标题 -->
     <div class="mb-5">
-      <h4 class="text-sm font-medium text-zinc-900">应用设置</h4>
-      <p class="mt-1 text-xs text-zinc-400">管理快捷方式网格的布局与应用，拖拽可调整顺序</p>
+      <h4 class="text-sm font-medium text-zinc-900">{{ t('appSetting.title') }}</h4>
+      <p class="mt-1 text-xs text-zinc-400">{{ t('appSetting.description') }}</p>
     </div>
 
     <div class="space-y-5">
       <!-- 行/列配置 -->
-      <SettingRow label="网格布局">
+      <SettingRow :label="t('appSetting.gridLayout')">
         <div class="flex items-center gap-3">
           <div class="flex items-center gap-1.5">
-            <span class="text-xs text-zinc-400">行</span>
+            <span class="text-xs text-zinc-400">{{ t('appSetting.rows') }}</span>
             <input
               type="number"
               v-model.number="localConfig.rows"
@@ -154,7 +157,7 @@ const handleUrlBlur = (app, index) => {
           </div>
           <span class="text-zinc-300">×</span>
           <div class="flex items-center gap-1.5">
-            <span class="text-xs text-zinc-400">列</span>
+            <span class="text-xs text-zinc-400">{{ t('appSetting.cols') }}</span>
             <input
               type="number"
               v-model.number="localConfig.cols"
@@ -167,7 +170,7 @@ const handleUrlBlur = (app, index) => {
       </SettingRow>
 
       <!-- 应用列表 -->
-      <SettingRow label="应用列表" top>
+      <SettingRow :label="t('appSetting.appList')" top>
         <div class="space-y-2">
           <div ref="listRef" class="space-y-2">
             <div
@@ -201,7 +204,7 @@ const handleUrlBlur = (app, index) => {
               <input
                 v-model="app.name"
                 type="text"
-                placeholder="名称"
+                :placeholder="t('appSetting.namePlaceholder')"
                 class="flex-1 min-w-0 h-[28px] px-2 text-xs rounded-md border border-zinc-200 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-500 focus:border-zinc-500"
               />
 
@@ -221,7 +224,7 @@ const handleUrlBlur = (app, index) => {
                   "
                 />
                 <div v-if="invalidUrlIds.has(app.id)" class="mt-1 text-xs text-red-500">
-                  请输入有效的链接，如 https://example.com
+                  {{ t('appSetting.invalidUrl') }}
                 </div>
               </div>
 
@@ -238,7 +241,7 @@ const handleUrlBlur = (app, index) => {
           <!-- 添加按钮 -->
           <Button size="sm" variant="secondary" @click="addApp">
             <template #icon><Plus :size="14" /></template>
-            添加应用
+            {{ t('common.addApp') }}
           </Button>
         </div>
       </SettingRow>

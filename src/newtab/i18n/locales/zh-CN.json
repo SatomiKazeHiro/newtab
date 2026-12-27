@@ -1,0 +1,102 @@
+{
+  "page": {
+    "title": "新标签页"
+  },
+  "common": {
+    "settings": "设置",
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "add": "添加",
+    "addApp": "添加应用",
+    "uploadIcon": "上传图标",
+    "chooseImage": "选择图片",
+    "chooseVideo": "选择视频",
+    "noFile": "未选择任何文件",
+    "selectedFile": "已选择: {name}",
+    "selectedImages": "已选择 {count} 张图片",
+    "search": "搜索",
+    "language": "语言",
+    "mute": "静音",
+    "unmute": "开启声音",
+    "componentShowcase": "组件展示"
+  },
+  "nav": {
+    "background": "背景",
+    "search": "搜索",
+    "app": "应用",
+    "plugin": "插件"
+  },
+  "plugin": {
+    "title": "插件设置",
+    "description": "扩展的通用偏好设置"
+  },
+  "background": {
+    "title": "背景设置",
+    "description": "自定义新标签页的背景、遮罩与模糊效果",
+    "maskColor": "遮罩颜色",
+    "blur": "模糊度",
+    "mode": "背景模式",
+    "modes": {
+      "css": "CSS 背景",
+      "image": "单张图片",
+      "video": "单个视频",
+      "slideshow": "图片轮播"
+    },
+    "preview": "背景预览",
+    "customStyle": "自定义样式",
+    "cssPlaceholder": "CSS background 值，如 linear-gradient(...)",
+    "resetDefault": "重置默认",
+    "uploadImage": "上传图片",
+    "uploadVideo": "上传视频",
+    "slideshowImages": "轮播图片",
+    "interval": "轮播间隔",
+    "invalidFileType": "文件 {name} 不是有效的{kind}文件",
+    "fileTooLarge": "文件 {name} 太大！{limit}",
+    "kinds": {
+      "image": "图片",
+      "video": "视频"
+    },
+    "limits": {
+      "image": "图片不能超过 5MB",
+      "video": "视频不能超过 30MB"
+    }
+  },
+  "searchSetting": {
+    "title": "搜索设置",
+    "description": "选择默认搜索引擎，或添加自定义引擎",
+    "engines": "搜索引擎",
+    "addEngine": "新增引擎",
+    "namePlaceholder": "名称，如：知乎",
+    "urlPlaceholder": "搜索链接，如：https://www.zhihu.com/search?q=%s",
+    "urlHint": "链接中使用 %s 表示搜索词；点击圆形图标可上传",
+    "iconTooLarge": "图标大小不能超过 1MB",
+    "nameRequired": "请输入引擎名称",
+    "invalidUrl": "请输入合法的搜索链接（http/https，且包含 %s 占位符）"
+  },
+  "appSetting": {
+    "title": "应用设置",
+    "description": "管理快捷方式网格的布局与应用，拖拽可调整顺序",
+    "gridLayout": "网格布局",
+    "rows": "行",
+    "cols": "列",
+    "appList": "应用列表",
+    "namePlaceholder": "名称",
+    "invalidUrl": "请输入有效的链接，如 https://example.com",
+    "iconTooLarge": "图标大小不能超过 1MB"
+  },
+  "searchEngine": {
+    "placeholder": "使用{name}搜索..."
+  },
+  "engines": {
+    "google": "谷歌",
+    "bing": "必应",
+    "baidu": "百度"
+  },
+  "apps": {
+    "doubao": "豆包",
+    "douyin": "抖音",
+    "zhihu": "知乎",
+    "juejin": "掘金"
+  }
+}

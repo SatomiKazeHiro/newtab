@@ -1,8 +1,10 @@
 <script setup>
 import { onBeforeUnmount, onMounted, reactive, ref, watch, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { Search as SearchIcon } from "@lucide/vue";
 import debounce from "lodash/debounce";
 import { KeyListener } from "@/newtab/utils/key-listener";
+import { engineLabel } from "../i18n/index.js";
 import {
   currentEngine,
   engines,
@@ -11,10 +13,15 @@ import {
 } from "../composables/useSearchEngine.js";
 import { buildSearchUrl } from "../../core/newtab/Search.js";
 
+const { t } = useI18n();
+
 const selectedEngine = computed(() => {
   const engine = engines.value.find((e) => e.id === currentEngine.value);
   return engine || engines.value[0] || { name: "", url: "", icon: "" };
 });
+
+// 当前引擎展示名（内置引擎按语言包翻译）
+const selectedEngineName = computed(() => engineLabel(selectedEngine.value));
 
 // 当前引擎图标（无图标时回退为首字符）
 const selectedIcon = computed(() => resolveEngineIcon(selectedEngine.value.icon));
@@ -42,8 +49,8 @@ function parseBaiduSuggest(text) {
 }
 
 // 动态占位符，跟随当前搜索引擎
-const placeholder = computed(
-  () => `使用${selectedEngine.value.name}搜索...`,
+const placeholder = computed(() =>
+  t("searchEngine.placeholder", { name: selectedEngineName.value }),
 );
 
 // 将建议项按搜索词拆分为片段，用于高亮匹配部分
@@ -159,7 +166,7 @@ onBeforeUnmount(() => {
         }"
         @click="selectEngine(engine)"
       >
-        <span>{{ engine.name }}</span>
+        <span>{{ engineLabel(engine) }}</span>
       </div>
     </div>
 
@@ -174,11 +181,11 @@ onBeforeUnmount(() => {
         <img
           v-if="selectedIcon"
           :src="selectedIcon"
-          :alt="selectedEngine.name"
+          :alt="selectedEngineName"
           class="w-[clamp(18px,1.6vmin,26px)] h-[clamp(18px,1.6vmin,26px)]"
         />
         <span v-else class="text-white/80 text-[clamp(14px,1.2vmin,18px)] font-medium">
-          {{ selectedEngine.name?.charAt(0) || "?" }}
+          {{ selectedEngineName?.charAt(0) || "?" }}
         </span>
       </div>
       <input
@@ -193,7 +200,7 @@ onBeforeUnmount(() => {
       />
       <!-- 搜索按钮 -->
       <div
-        title="搜索"
+        :title="t('common.search')"
         class="ml-[clamp(6px,0.8vmin,10px)] w-[clamp(34px,3vmin,44px)] h-[clamp(34px,3vmin,44px)] min-w-[clamp(34px,3vmin,44px)] rounded-full flex items-center justify-center text-[clamp(20px,1.8vmin,26px)] text-white/60 hover:text-white hover:bg-white/15 active:scale-90 transition-all duration-200 cursor-pointer"
         @click="onSearch()"
       >
