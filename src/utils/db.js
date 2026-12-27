@@ -21,3 +21,18 @@ export const saveSettings = async (val, key = 'config') => {
   const db = await dbPromise;
   return db.put(STORE_NAME, val, key);
 };
+
+/**
+ * 在单个读写事务中批量写入多个 key（全部成功或全部回滚）
+ * @param {Record<string, any>} entries - `{ [key]: value }`
+ * @returns {Promise<void>}
+ */
+export const saveSettingsBatch = async (entries) => {
+  const db = await dbPromise;
+  const tx = db.transaction(STORE_NAME, 'readwrite');
+  const store = tx.objectStore(STORE_NAME);
+  await Promise.all(
+    Object.entries(entries).map(([key, val]) => store.put(val, key)),
+  );
+  await tx.done;
+};

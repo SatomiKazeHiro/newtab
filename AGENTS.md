@@ -22,6 +22,7 @@
 | 样式 | Tailwind CSS 4.x（经 `@tailwindcss/postcss` 接入） |
 | 数据存储 | IndexedDB（`idb` 库封装） |
 | 国际化 | vue-i18n 11（`@intlify/unplugin-vue-i18n` 预编译语言包，正式界面文案走 `src/newtab/i18n/`） |
+| 备份打包 | fflate（ZIP 读写，`Backup.js` 仅在设置面板导出/导入时按需加载） |
 | 图标 | Boxicons（本地拷贝于 `src/lib/boxicons.v2/`） |
 | 其他依赖 | sortablejs（应用网格拖拽排序）、gridstack、lodash、string-similarity（部分依赖可能尚未在源码中使用） |
 
@@ -58,12 +59,13 @@ src/
 ├── content/
 │   └── google-search/   # 内容脚本（jQuery + style.less），匹配 https://www.google.com/search?*
 ├── core/newtab/         # 配置管理类（JSDoc 注释齐全）：
-│   │                    #   Setting.js（统一配置注册表/持久化）、Background.js（背景/轮播状态机）、Search.js
+│   │                    #   Setting.js（统一配置注册表/持久化）、Background.js（背景/轮播状态机）、Search.js、
+│   │                    #   Backup.js（备份清单构建/ ZIP 打包 / 导入校验，结构见文件头注释）
 ├── newtab/              # 新标签页 Vue 应用
 │   ├── index.html / main.js / App.vue / style.css
 │   ├── features/        # 业务功能组件：BackgroundLayer、SearchEngine、AppGrid、ColorPicker、
-│   │   │                #   CompCaseModal（开发用组件展示）、setting/（SettingsModal、三个设置子页
-│   │   │                #   及统一表单行组件 SettingRow）
+│   │   │                #   CompCaseModal（开发用组件展示）、setting/（SettingsModal、四个设置子页
+│   │   │                #   Background/Search/App/PluginSetting 及统一表单行组件 SettingRow）
 │   ├── components/      # 自研通用 UI 组件库（Button/Card/Modal/Table/Tree 等 20+ 个组件，
 │   │   │                #   每个组件目录内含 Demo.vue；index.js 统一导出，demo.js 汇总 Demo）
 │   ├── i18n/            # vue-i18n 入口（index.js）与语言包（locales/zh-CN.json、en.json）
@@ -79,8 +81,17 @@ src/
 `src/utils/db.js` 基于 `idb` 封装了 IndexedDB：
 
 - 数据库名 `pandora_db`，版本 1，单一对象仓库 `settings`（key-value 结构）。
-- 导出 `dbPromise`、`getSettings(key = 'config')`、`saveSettings(val, key = 'config')`。
+- 导出 `dbPromise`、`getSettings(key = 'config')`、`saveSettings(val, key = 'config')`、`saveSettingsBatch(entries)`（单事务批量写入）。
 - 已使用的 key：`'config'`（背景配置）、`'apps'`（应用网格配置）、`'searchConfig'`（搜索配置：`{ version, currentId, engines[] }`，引擎含 id/name/url[带 %s 占位符]/icon[builtin 令牌或 dataURL]/builtin，结构见 `src/core/newtab/Search.js` 头部注释）、`'currentSlideIndex'`（轮播索引）、`'locale'`（界面语言 `zh-CN` / `en`）。旧 key `'searchEngine'`（字符串）已废弃，仅在迁移时读取。新增持久化数据请沿用该封装与新 key。
+
+### 备份导入导出
+
+`src/core/newtab/Backup.js` 为纯逻辑模块（不依赖 Vue / IDB）：
+
+- `buildBackup(snapshot, { includeMedia })` → `{ manifest, files }`；`packBackupZip(manifest, files)` → `Uint8Array`；`parseBackupBytes(bytes)` → 校验后的 `{ background, apps, searchConfig, locale }`。
+- ZIP 结构：`backup.json`（`format: "newtab-backup"`、`schemaVersion: 1`、`includesMedia`、`data.*`、`assets[]`）+ `assets/`（媒体 STORE 不压缩；仅配置导出为同一清单的纯 JSON，无媒体）。
+- 导入错误统一抛 `BackupError(code, params)`，i18n 文案在 `plugin.backup.errors.*`；`schemaVersion` 高于当前时拒绝，后续低版本迁移在 `validateManifest` 中接版本链。
+- 入口在 `PluginSetting.vue`（「插件」Tab）：导出触发浏览器下载；导入解析成功后弹 `Modal` 二次确认，再用 `saveSettingsBatch` 单事务覆盖 `config` / `apps` / `searchConfig` / `locale` 与 `currentSlideIndex: 0`，随后 `location.reload()`。备份模块通过动态 `import()` 懒加载，不进入首屏包。
 
 ## 代码风格与约定
 

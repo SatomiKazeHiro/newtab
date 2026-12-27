@@ -29,7 +29,32 @@
   },
   "plugin": {
     "title": "Extension",
-    "description": "General preferences for the extension"
+    "description": "General preferences for the extension",
+    "backup": {
+      "title": "Backup",
+      "description": "Export all settings and background media, or restore from a backup file",
+      "exportLabel": "Export",
+      "exportFull": "Full backup (.zip)",
+      "exportConfig": "Config only (.json)",
+      "exportHint": "Full backups include background images, videos and slideshow files; config only excludes media",
+      "exportStarted": "Backup download started",
+      "importLabel": "Import",
+      "importButton": "Choose backup file",
+      "importHint": "Supports .zip full backups and .json config files",
+      "importConfirmTitle": "Import this backup?",
+      "importConfirmMessage": "All current settings (background, search engines, apps, language) and background media will be replaced by the backup. This cannot be undone.",
+      "importConfirmOk": "Overwrite and import",
+      "errors": {
+        "tooLarge": "The backup file is too large or contains assets exceeding the size limits",
+        "invalidArchive": "Unable to read the backup file",
+        "invalidFormat": "Not a valid newtab backup file",
+        "unsupportedVersion": "Unsupported backup version; please update the extension and try again",
+        "invalidData": "Invalid backup content ({section})",
+        "missingAsset": "Backup is missing an asset file: {path}",
+        "invalidAsset": "Invalid asset type in backup: {name}",
+        "writeFailed": "Failed to write local data, please try again"
+      }
+    }
   },
   "background": {
     "title": "Background",

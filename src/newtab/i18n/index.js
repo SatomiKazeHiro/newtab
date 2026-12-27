@@ -27,7 +27,7 @@ export const detectLocale = () => {
   return lang.toLowerCase().startsWith("zh") ? "zh-CN" : "en";
 };
 
-const isSupported = (locale) =>
+export const isSupportedLocale = (locale) =>
   SUPPORTED_LOCALES.some((item) => item.value === locale);
 
 export const i18n = createI18n({
@@ -55,7 +55,7 @@ const applyLocale = (locale) => {
  * @param {string} locale
  */
 export const changeLocale = async (locale) => {
-  if (!isSupported(locale)) return;
+  if (!isSupportedLocale(locale)) return;
   applyLocale(locale);
   try {
     await saveSettings(locale, LOCALE_STORAGE_KEY);
@@ -68,7 +68,7 @@ export const changeLocale = async (locale) => {
 export const loadLocale = async () => {
   try {
     const saved = await getSettings(LOCALE_STORAGE_KEY);
-    applyLocale(isSupported(saved) ? saved : detectLocale());
+    applyLocale(isSupportedLocale(saved) ? saved : detectLocale());
   } catch (e) {
     console.error("Failed to load locale:", e);
     applyLocale(detectLocale());
